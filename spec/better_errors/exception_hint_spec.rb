@@ -39,6 +39,16 @@ RSpec.describe BetterErrors::ExceptionHint do
         it { is_expected.to be_nil }
       end
 
+      context "on a class" do
+        let(:val) { String }
+
+        it {
+          is_expected.to eq(
+            "`foo` is being called on a `Class` object, which might not be the type of object you were expecting."
+          )
+        }
+      end
+
       context "on other values" do
         let(:val) { 42 }
 

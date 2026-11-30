@@ -62,7 +62,7 @@ module BetterErrors
 
     def setup_backtrace_from_backtrace
       @backtrace = (exception.backtrace || []).map { |frame|
-        if /\A(?<file>.*?):(?<line>\d+)(:in `(?<name>.*)')?/ =~ frame
+        if /\A(?<file>.*?):(?<line>\d+)(:in [`'](?<name>.*)')?/ =~ frame
           StackFrame.new(file, line.to_i, name)
         end
       }.compact

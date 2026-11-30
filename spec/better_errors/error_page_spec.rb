@@ -77,7 +77,8 @@ module BetterErrors
 
     context "variable inspection" do
       let(:html) { error_page.do_variables("index" => 0)[:html] }
-      let(:exception) { exception_binding.eval("raise") rescue $! }
+      # Since Ruby 3.0, Binding#eval reports "(eval)" as the filename unless one is given.
+      let(:exception) { exception_binding.eval("raise", __FILE__, __LINE__) rescue $! }
 
       it 'includes an editor link for the full path of the current frame' do
         expect(html).to have_tag('.location .filename') do

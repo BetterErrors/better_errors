@@ -206,10 +206,11 @@ module BetterErrors
         expect(headers["Content-Type"]).to match /text\/plain/
       end
 
+      # Cookie attributes are matched case-insensitively because Rack 3.1+ writes them in lowercase.
       context 'when a CSRF token cookie is not specified' do
         it 'includes a newly-generated CSRF token cookie' do
           expect(headers).to include(
-            'Set-Cookie' => /BetterErrors-#{BetterErrors::VERSION}-CSRF-Token=[-a-z0-9]+; path=\/; HttpOnly; SameSite=Strict/,
+            'Set-Cookie' => /BetterErrors-#{BetterErrors::VERSION}-CSRF-Token=[-a-z0-9]+; path=\/; HttpOnly; SameSite=Strict/i,
           )
         end
       end
@@ -230,7 +231,7 @@ module BetterErrors
         end
 
         it 'includes the newly-generated CSRF token in the body of the page' do
-          matches = headers['Set-Cookie'].match(/BetterErrors-#{BetterErrors::VERSION}-CSRF-Token=(?<tok>[-a-z0-9]+); path=\/; HttpOnly; SameSite=Strict/)
+          matches = headers['Set-Cookie'].match(/BetterErrors-#{BetterErrors::VERSION}-CSRF-Token=(?<tok>[-a-z0-9]+); path=\/; HttpOnly; SameSite=Strict/i)
           expect(body).to include(matches[:tok])
         end
 

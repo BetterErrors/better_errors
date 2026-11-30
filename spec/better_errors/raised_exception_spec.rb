@@ -109,6 +109,36 @@ module BetterErrors
       end
     end
 
+    # #backtrace is stubbed because #set_backtrace records the spec's own bindings
+    # when binding_of_caller is loaded, and those take precedence over the backtrace.
+    context "when the backtrace uses the format of Ruby 3.3 and earlier" do
+      let(:exception) {
+        RuntimeError.new("whoops").tap do |ex|
+          allow(ex).to receive(:backtrace).and_return(["app/models/user.rb:12:in `save'"])
+        end
+      }
+
+      it "parses the filename, line number and method name" do
+        expect(subject.backtrace.first.filename).to eq("app/models/user.rb")
+        expect(subject.backtrace.first.line).to eq(12)
+        expect(subject.backtrace.first.name).to eq("save")
+      end
+    end
+
+    context "when the backtrace uses the format of Ruby 3.4 and later" do
+      let(:exception) {
+        RuntimeError.new("whoops").tap do |ex|
+          allow(ex).to receive(:backtrace).and_return(["app/models/user.rb:12:in 'User#save'"])
+        end
+      }
+
+      it "parses the filename, line number and method name" do
+        expect(subject.backtrace.first.filename).to eq("app/models/user.rb")
+        expect(subject.backtrace.first.line).to eq(12)
+        expect(subject.backtrace.first.name).to eq("User#save")
+      end
+    end
+
     describe '#hint' do
       subject(:hint) { described_instance.hint }
 

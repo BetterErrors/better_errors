@@ -33,6 +33,12 @@ end
 require 'bundler/setup'
 Bundler.require(:default)
 
+# Since Rails 7.1, ActionDispatch::ExceptionWrapper refers to ActionView, which
+# real Rails apps always load but `require "rails"` alone does not.
+if defined?(Rails) && Rails.gem_version >= Gem::Version.new("7.1")
+  require "action_view"
+end
+
 require 'rspec-html-matchers'
 
 RSpec.configure do |config|

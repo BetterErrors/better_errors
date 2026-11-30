@@ -82,16 +82,17 @@ module BetterErrors
     end
 
     context "#local_variable" do
+      # On Ruby 3.1, error_highlight appends a code snippet to NameError#message.
       it "returns exception details when #get_local_variable raises NameError" do
         frame = StackFrame.new("/abc/xyz/app/controllers/crap_controller.rb", 123, "index")
         allow(frame).to receive(:get_local_variable).and_raise(NameError.new("details"))
-        expect(frame.local_variable("foo")).to eq("NameError: details")
+        expect(frame.local_variable("foo")).to start_with("NameError: details")
       end
 
       it "returns exception details when #eval_local_variable raises NameError" do
         frame = StackFrame.new("/abc/xyz/app/controllers/crap_controller.rb", 123, "index")
         allow(frame).to receive(:eval_local_variable).and_raise(NameError.new("details"))
-        expect(frame.local_variable("foo")).to eq("NameError: details")
+        expect(frame.local_variable("foo")).to start_with("NameError: details")
       end
 
       it "raises on non-NameErrors" do
